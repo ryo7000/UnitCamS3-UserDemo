@@ -17,6 +17,7 @@
 #include <ESPAsyncWebServer.h>
 #include <FS.h>
 #include <LittleFS.h>
+#include "WiFiType.h"
 #include "apis/apis.h"
 #include <assets/assets.h>
 
@@ -30,13 +31,21 @@ void HAL_UnitCamS3_5MP::startApServer()
     _server = new AsyncWebServer(80);
 
     // Start ap
-    String ap_ssid = "UnitCamS3-WiFi";
-    WiFi.enableSTA(true);
-    WiFi.softAP(ap_ssid, emptyString, 1, 0, 1, false);
-    spdlog::info("ap ip: {}", WiFi.softAPIP().toString().c_str());
+    // String ap_ssid = "UnitCamS3-WiFi";
+    // WiFi.enableSTA(true);
+    // WiFi.softAP(ap_ssid, emptyString, 1, 0, 1, false);
+    // spdlog::info("ap ip: {}", WiFi.softAPIP().toString().c_str());
+    WiFi.mode(WIFI_STA);
+    WiFi.begin("ryole_nomap", "Live-Emotion.com");
+    while (WiFi.status() != WL_CONNECTED) {
+      spdlog::info(".");
+      delay(500);
+    }
+    spdlog::info("sta ip: {}", WiFi.localIP().toString().c_str());
 
     // Load page
     _server->on("/", HTTP_GET, [](AsyncWebServerRequest* request) {
+        spdlog::info("GET /");
         AsyncWebServerResponse* response =
             request->beginResponse_P(200, "text/html", AssetPool::GetImage().index_html_gz, 234419);
         response->addHeader("Content-Encoding", "gzip");
